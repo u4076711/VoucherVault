@@ -7,6 +7,10 @@ venv/
 # ignore database
 *.db
 *.sqlite3
+/docker/volume-data/database/psql/
+
+# ignore macOS metadata
+**/.DS_Store
 
 # ignore pyc files
 *.pyc
