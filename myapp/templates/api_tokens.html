@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% load i18n %}
+{% load static %}
+
+{% block content %}
+<div class="pagetitle">
+  <nav>
+    <ol class="breadcrumb">
+      <li class="breadcrumb-item">{% trans "User" %}</li>
+      <li class="breadcrumb-item active"><a href="{% url 'api_tokens' %}">{% trans "API Tokens" %}</a></li>
+    </ol>
+  </nav>
+</div><!-- End Page Title -->
+
+<section class="section">
+  <div class="row">
+    <div class="col-12">
+
+      {% if new_token %}
+      <div class="card border-success">
+        <div class="card-body">
+          <h6 class="card-title text-success"><i class="bi bi-check-circle"></i> {% trans "Your new API token" %}</h6>
+          <p>{% trans "Copy this token now and paste it into the VoucherVault browser extension. For your security it will not be shown again." %}</p>
+          <div class="input-group">
+            <input type="text" class="form-control font-monospace" id="new-token" value="{{ new_token }}" readonly>
+            <button class="btn btn-outline-primary" type="button" id="copy-token-btn">
+              <i class="bi bi-clipboard"></i> <span>{% trans "Copy" %}</span>
+            </button>
+          </div>
+        </div>
+      </div>
+      {% endif %}
+
+      <div class="card">
+        <div class="card-body">
+          <h6 class="card-title">{% trans "Create a personal API token" %}</h6>
+          <span>{% trans "Tokens let the VoucherVault browser extension read your vouchers and record spending. Each token only has access to your own items." %}</span>
+          <form method="POST" action="" class="row g-3 mt-2">
+            {% csrf_token %}
+            <div class="col-md-6">
+              <label for="{{ form.name.id_for_label }}" class="form-label">{{ form.name.label }}</label>
+              {{ form.name }}
+              {% for error in form.name.errors %}<div class="text-danger small">{{ error }}</div>{% endfor %}
+            </div>
+            <div class="col-md-3">
+              <label for="{{ form.expires_in_days.id_for_label }}" class="form-label">{{ form.expires_in_days.label }}</label>
+              {{ form.expires_in_days }}
+            </div>
+            <div class="col-md-3 d-flex align-items-end">
+              <button type="submit" class="btn btn-primary w-100"><i class="bi bi-plus-circle"></i> {% trans "Create token" %}</button>
+            </div>
+          </form>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-body">
+          <h6 class="card-title">{% trans "Your tokens" %}</h6>
+          {% if tokens %}
+          <div class="table-responsive">
+            <table class="table align-middle">
+              <thead>
+                <tr>
+                  <th>{% trans "Name" %}</th>
+                  <th>{% trans "Token" %}</th>
+                  <th>{% trans "Created" %}</th>
+                  <th>{% trans "Last used" %}</th>
+                  <th>{% trans "Expires" %}</th>
+                  <th>{% trans "Status" %}</th>
+                  <th></th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for token in tokens %}
+                <tr>
+                  <td>{{ token.name }}</td>
+                  <td><code>{{ token.prefix }}…</code></td>
+                  <td>{{ token.created_at|date:"d M Y" }}</td>
+                  <td>{% if token.last_used_at %}{{ token.last_used_at|timesince }} {% trans "ago" %}{% else %}{% trans "Never" %}{% endif %}</td>
+                  <td>{% if token.expires_at %}{{ token.expires_at|date:"d M Y" }}{% else %}{% trans "Never" %}{% endif %}</td>
+                  <td>
+                    {% if token.is_revoked %}<span class="badge bg-secondary">{% trans "Revoked" %}</span>
+                    {% elif token.is_expired %}<span class="badge bg-warning text-dark">{% trans "Expired" %}</span>
+                    {% else %}<span class="badge bg-success">{% trans "Active" %}</span>{% endif %}
+                  </td>
+                  <td class="text-end">
+                    {% if token.is_active %}
+                    <form method="POST" action="{% url 'revoke_api_token' token.id %}" class="d-inline revoke-form">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-sm btn-outline-danger"><i class="bi bi-x-circle"></i> {% trans "Revoke" %}</button>
+                    </form>
+                    {% endif %}
+                  </td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+          {% else %}
+          <p class="text-muted mb-0">{% trans "You have not created any API tokens yet." %}</p>
+          {% endif %}
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+  const copyBtn = document.getElementById("copy-token-btn");
+  if (copyBtn) {
+    copyBtn.addEventListener("click", function () {
+      const input = document.getElementById("new-token");
+      const label = copyBtn.querySelector("span");
+      const done = function () { label.textContent = "{% trans 'Copied' %}"; };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(input.value).then(done);
+      } else {
+        input.select();
+        document.execCommand("copy");
+        done();
+      }
+    });
+  }
+  document.querySelectorAll(".revoke-form").forEach(function (form) {
+    form.addEventListener("submit", function (e) {
+      if (!window.confirm("{% trans 'Revoke this token? The extension using it will stop working.' %}")) {
+        e.preventDefault();
+      }
+    });
+  });
+});
+</script>
+{% endblock content %}
