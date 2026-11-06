@@ -32,6 +32,8 @@ urlpatterns = (
     path('shared-items/', views.sharing_center, name='sharing_center'),
     path('api/get/stats', views.get_stats, name='get_stats'),
     path('user/edit/preferences', views.update_user_preferences, name='update_user_preferences'),
+    path('user/api-tokens', views.api_tokens, name='api_tokens'),
+    path('user/api-tokens/revoke/<uuid:token_id>', views.revoke_api_token, name='revoke_api_token'),
 )
 
 admin.site.site_header = "VoucherVault"

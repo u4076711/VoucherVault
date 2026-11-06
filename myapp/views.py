@@ -954,3 +954,38 @@ def toggle_view_mode(request):
         return JsonResponse({'success': True, 'view_mode': preferences.view_mode})
     
     return redirect('show_items')
+
+
+@login_required
+def api_tokens(request):
+    """List, create and show personal API tokens for the logged-in user."""
+    new_token = None
+    if request.method == 'POST':
+        form = ApiTokenForm(request.POST)
+        if form.is_valid():
+            _instance, new_token = ApiToken.create_token(
+                user=request.user,
+                name=form.cleaned_data['name'],
+                expires_in_days=form.cleaned_data.get('expires_in_days') or None,
+            )
+            messages.success(request, _('API token created. Copy it now, it will not be shown again.'))
+            form = ApiTokenForm()
+    else:
+        form = ApiTokenForm()
+
+    tokens = ApiToken.objects.filter(user=request.user)
+    return render(request, 'api_tokens.html', {
+        'form': form,
+        'tokens': tokens,
+        'new_token': new_token,
+    })
+
+
+@login_required
+@require_POST
+def revoke_api_token(request, token_id):
+    # Filtering by user means another user's token id returns 404.
+    token = get_object_or_404(ApiToken, id=token_id, user=request.user)
+    token.revoke()
+    messages.success(request, _('API token "%(name)s" revoked.') % {'name': token.name})
+    return redirect('api_tokens')

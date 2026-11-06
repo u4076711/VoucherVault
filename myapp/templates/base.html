@@ -234,6 +234,12 @@
               <span>{% trans "Display Preferences" %}</span>
             </a>
           </li>
+          <li>
+            <a class="dropdown-item d-flex align-items-center" href="{% url 'api_tokens' %}">
+              <i class="bi bi-plug"></i>
+              <span>{% trans "API Tokens" %}</span>
+            </a>
+          </li>
             {% if not "OIDC_ENABLED"|env %}
             <li>
               <a class="dropdown-item d-flex align-items-center" href="{% url 'password_change' %}">

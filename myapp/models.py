@@ -3,6 +3,7 @@ from django.utils import timezone
 from django.contrib.auth.models import User
 from django.core.exceptions import ValidationError
 import uuid
+import datetime
 from django.core.validators import RegexValidator
 
 CURRENCY_CHOICES = (
@@ -197,3 +198,84 @@ class AppSettings(models.Model):
     def __str__(self):
         return f"API Token (Updated: {self.updated_at})"
 
+
+
+class ApiToken(models.Model):
+    """Personal API token used by the browser extension.
+
+    Only a SHA-256 hash of the token is stored. The plain token is shown
+    to the user once, straight after it is created.
+    """
+    TOKEN_PREFIX = 'vv_'
+
+    id = models.UUIDField(primary_key=True, default=uuid.uuid4, editable=False)
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name='api_tokens')
+    name = models.CharField(max_length=100)
+    token_hash = models.CharField(max_length=64, unique=True, editable=False)
+    prefix = models.CharField(max_length=12, editable=False)
+    created_at = models.DateTimeField(auto_now_add=True)
+    last_used_at = models.DateTimeField(null=True, blank=True)
+    expires_at = models.DateTimeField(null=True, blank=True)
+    revoked_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ['-created_at']
+
+    def __str__(self):
+        return f"{self.name} ({self.user.username})"
+
+    @staticmethod
+    def hash_token(raw_token):
+        import hashlib
+        return hashlib.sha256(raw_token.encode('utf-8')).hexdigest()
+
+    @classmethod
+    def create_token(cls, user, name, expires_in_days=None):
+        """Create a token and return (instance, raw_token)."""
+        import secrets
+        raw_token = cls.TOKEN_PREFIX + secrets.token_urlsafe(32)
+        expires_at = None
+        if expires_in_days:
+            expires_at = timezone.now() + datetime.timedelta(days=int(expires_in_days))
+        instance = cls.objects.create(
+            user=user,
+            name=name,
+            token_hash=cls.hash_token(raw_token),
+            prefix=raw_token[:8],
+            expires_at=expires_at,
+        )
+        return instance, raw_token
+
+    @classmethod
+    def authenticate(cls, raw_token):
+        """Return the active token for raw_token, or None."""
+        if not raw_token:
+            return None
+        try:
+            token = cls.objects.select_related('user').get(token_hash=cls.hash_token(raw_token))
+        except cls.DoesNotExist:
+            return None
+        if not token.is_active or not token.user.is_active:
+            return None
+        return token
+
+    @property
+    def is_expired(self):
+        return self.expires_at is not None and self.expires_at <= timezone.now()
+
+    @property
+    def is_revoked(self):
+        return self.revoked_at is not None
+
+    @property
+    def is_active(self):
+        return not self.is_expired and not self.is_revoked
+
+    def revoke(self):
+        if self.revoked_at is None:
+            self.revoked_at = timezone.now()
+            self.save(update_fields=['revoked_at'])
+
+    def mark_used(self):
+        self.last_used_at = timezone.now()
+        self.save(update_fields=['last_used_at'])
