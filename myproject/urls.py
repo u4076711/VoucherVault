@@ -28,6 +28,9 @@ urlpatterns = i18n_patterns(
 
 urlpatterns.append(path("", include("pwa.urls")))
 
+# Browser extension API: kept outside i18n_patterns so it never redirects to /<lang>/
+urlpatterns.append(path("api/v1/", include("myapp.api_urls")))
+
 # Conditionally include OIDC URLs if OIDC_ENABLED is False
 if not settings.OIDC_ENABLED:
     urlpatterns.append(path('accounts/password_change/', auth_views.PasswordChangeView.as_view(template_name='registration/password_change_form.html'), name='password_change'))
