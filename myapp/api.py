@@ -92,6 +92,7 @@ def serialize_item(item, user, include_code=False):
         'type': item.type,
         'issuer': item.issuer,
         'logo_slug': item.logo_slug,
+        'website': item.website,
         'value_type': item.value_type,
         'value': str(item.value),
         'balance': str(item_balance(item)),
@@ -135,12 +136,12 @@ def shops(request):
     rows = (
         active_items(request.api_user, with_balance=False)
         .order_by()
-        .values('issuer', 'logo_slug')
+        .values('issuer', 'logo_slug', 'website')
         .annotate(count=Count('id', distinct=True))
         .order_by('issuer')
     )
     return JsonResponse({'shops': [
-        {'issuer': r['issuer'], 'logo_slug': r['logo_slug'], 'count': r['count']}
+        {'issuer': r['issuer'], 'logo_slug': r['logo_slug'], 'website': r['website'], 'count': r['count']}
         for r in rows
     ]})
 
@@ -148,12 +149,14 @@ def shops(request):
 @require_GET
 @api_token_required
 def items(request):
-    """Active items, optionally filtered by shop (issuer name or logo domain)."""
+    """Active items, optionally filtered by shop (issuer name, website or logo domain)."""
     queryset = active_items(request.api_user)
     shop = request.GET.get('shop', '').strip()
     if shop:
         queryset = queryset.filter(
-            Q(issuer__iexact=shop) | Q(logo_slug__iexact=shop) | Q(logo_slug__istartswith=shop + '.')
+            Q(issuer__iexact=shop)
+            | Q(website__iexact=shop) | Q(website__istartswith=shop + '.')
+            | Q(logo_slug__iexact=shop) | Q(logo_slug__istartswith=shop + '.')
         )
     queryset = queryset.select_related('user').order_by('expiry_date', 'name')
     return JsonResponse({'items': [serialize_item(i, request.api_user) for i in queryset]})

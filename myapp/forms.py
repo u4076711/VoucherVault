@@ -22,7 +22,7 @@ class ItemForm(forms.ModelForm):
 
     class Meta:
         model = Item
-        fields = ['name', 'issuer', 'redeem_code', 'pin', 'issue_date', 'expiry_date', 'description', 'logo_slug', 'type', 'value', 'value_type', 'currency', 'file', 'code_type', 'tile_color']
+        fields = ['name', 'issuer', 'redeem_code', 'pin', 'issue_date', 'expiry_date', 'description', 'logo_slug', 'website', 'type', 'value', 'value_type', 'currency', 'file', 'code_type', 'tile_color']
         widgets = {
             'issue_date': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
             'expiry_date': forms.DateInput(attrs={'type': 'date'}, format='%Y-%m-%d'),
@@ -48,6 +48,13 @@ class ItemForm(forms.ModelForm):
             return None
 
         return color
+
+    def clean_website(self):
+        from .domains import normalize_domain
+        try:
+            return normalize_domain(self.cleaned_data.get('website'))
+        except ValueError:
+            raise forms.ValidationError(_('Enter a shop domain such as amazon.co.uk.'))
 
     def clean_file(self):
         file = self.cleaned_data.get('file')

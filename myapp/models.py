@@ -109,6 +109,20 @@ class Item(models.Model):
     )
     is_pinned = models.BooleanField(default=False)
     currency = models.CharField(max_length=3, choices=CURRENCY_CHOICES, default='EUR')
+    website = models.CharField(
+        max_length=253,
+        blank=True,
+        null=True,
+        default=None,
+        help_text="Shop domain used by the browser extension, e.g. amazon.co.uk",
+    )
+
+    def save(self, *args, **kwargs):
+        # Fill the shop website from the logo slug when the user left it empty.
+        if not self.website and self.logo_slug:
+            from .domains import domain_from_logo_slug
+            self.website = domain_from_logo_slug(self.logo_slug)
+        super().save(*args, **kwargs)
 
     def __str__(self):
         return self.name
