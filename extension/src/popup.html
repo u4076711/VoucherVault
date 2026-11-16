@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>VoucherVault</title>
+  <link rel="stylesheet" href="ui.css">
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <header class="popup-header">
+    <img src="icons/icon-32.png" alt="" width="20" height="20">
+    <strong>VoucherVault</strong>
+    <span class="muted small" id="shop-name"></span>
+    <a href="#" id="open-vault" class="small" title="Open VoucherVault">Open vault ↗</a>
+  </header>
+
+  <main id="view">
+    <div class="state" id="state-loading">
+      <div class="spinner" aria-hidden="true"></div>
+      <p class="muted">Looking for vouchers…</p>
+    </div>
+
+    <div class="state hidden" id="state-setup">
+      <p><strong>Not connected</strong></p>
+      <p class="muted">Connect the extension to your VoucherVault to see your vouchers here.</p>
+      <button type="button" id="setup-btn">Connect</button>
+    </div>
+
+    <div class="state hidden" id="state-disconnected">
+      <p><strong>Disconnected</strong></p>
+      <p class="muted">Your token was revoked or has expired, so it was removed from this browser.</p>
+      <button type="button" id="reconnect-btn">Connect again</button>
+    </div>
+
+    <div class="state hidden" id="state-empty">
+      <p><strong>No vouchers for this site</strong></p>
+      <p class="muted small" id="empty-detail">You have no active vouchers that match this shop.</p>
+    </div>
+
+    <div class="state hidden" id="state-error">
+      <p><strong>Something went wrong</strong></p>
+      <p class="muted small" id="error-text"></p>
+      <button type="button" class="secondary" id="retry-btn">Try again</button>
+    </div>
+
+    <ul class="items hidden" id="items" aria-label="Matching vouchers"></ul>
+  </main>
+
+  <template id="item-template">
+    <li class="item">
+      <div class="item-top">
+        <div class="item-name"></div>
+        <div class="item-value"></div>
+      </div>
+      <div class="item-meta small muted">
+        <span class="item-issuer"></span> · <span class="item-expiry"></span>
+        <span class="badge shared hidden">Shared with me</span>
+      </div>
+      <div class="row item-actions">
+        <button type="button" class="secondary copy-btn">Copy code</button>
+        <button type="button" class="secondary show-btn">Show code</button>
+        <button type="button" class="secondary spend-btn">Record spend</button>
+      </div>
+      <div class="code-panel hidden">
+        <img class="code-image" alt="Voucher barcode">
+        <div class="code-text small"></div>
+      </div>
+      <form class="spend-form hidden">
+        <label class="small">Amount spent</label>
+        <div class="row">
+          <input type="text" inputmode="decimal" class="spend-amount" placeholder="0.00" autocomplete="off">
+          <button type="submit" class="confirm-btn">Confirm</button>
+          <button type="button" class="secondary cancel-btn">Cancel</button>
+        </div>
+      </form>
+      <div class="status item-status" role="status" aria-live="polite"></div>
+    </li>
+  </template>
+
+  <script src="lib/format.js"></script>
+  <script src="lib/api.js"></script>
+  <script src="lib/storage.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>
