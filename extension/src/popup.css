@@ -32,3 +32,4 @@ body { width: 360px; min-height: 160px; }
 .spend-form label { margin-top: 0; }
 .spend-form input { flex: 1; min-width: 90px; }
 .item-status { margin-top: 8px; padding: 6px 8px; font-size: 12px; }
+.popup-footer { padding: 6px 12px 10px; border-top: 1px solid var(--border); }
