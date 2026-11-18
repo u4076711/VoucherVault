@@ -3,7 +3,7 @@ body { width: 360px; min-height: 160px; }
   display: flex; align-items: center; gap: 8px;
   padding: 10px 12px; border-bottom: 1px solid var(--border); background: var(--card);
 }
-.popup-header #open-vault { margin-left: auto; }
+.popup-header #header-refresh { margin-left: auto; }
 #view { padding: 10px 12px; max-height: 520px; overflow-y: auto; }
 .state { text-align: center; padding: 18px 6px; }
 .spinner {
@@ -33,3 +33,4 @@ body { width: 360px; min-height: 160px; }
 .spend-form input { flex: 1; min-width: 90px; }
 .item-status { margin-top: 8px; padding: 6px 8px; font-size: 12px; }
 .popup-footer { padding: 6px 12px 10px; border-top: 1px solid var(--border); }
+.icon-btn { background: transparent; color: var(--primary); border: 1px solid var(--border); padding: 0 7px; font-size: 15px; line-height: 22px; }
