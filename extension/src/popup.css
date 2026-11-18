@@ -1,0 +1,36 @@
+body { width: 360px; min-height: 160px; }
+.popup-header {
+  display: flex; align-items: center; gap: 8px;
+  padding: 10px 12px; border-bottom: 1px solid var(--border); background: var(--card);
+}
+.popup-header #header-refresh { margin-left: auto; }
+#view { padding: 10px 12px; max-height: 520px; overflow-y: auto; }
+.state { text-align: center; padding: 18px 6px; }
+.spinner {
+  width: 22px; height: 22px; margin: 0 auto 10px;
+  border: 3px solid var(--border); border-top-color: var(--primary); border-radius: 50%;
+  animation: spin .8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.items { list-style: none; margin: 0; padding: 0; }
+.item {
+  background: var(--card); border: 1px solid var(--border); border-radius: 8px;
+  padding: 10px; margin-bottom: 8px;
+}
+.item-top { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+.item-name { font-weight: 700; }
+.item-value { font-weight: 700; color: var(--primary); white-space: nowrap; }
+.item-meta { margin: 2px 0 8px; }
+.item-expiry.soon { color: var(--warning); font-weight: 600; }
+.item-actions button { padding: 4px 8px; font-size: 12px; }
+.badge { display: inline-block; padding: 1px 6px; border-radius: 10px; font-size: 11px; margin-left: 4px; }
+.badge.shared { background: color-mix(in srgb, var(--primary) 15%, transparent); color: var(--primary); }
+.code-panel { margin-top: 8px; text-align: center; }
+.code-image { max-width: 100%; max-height: 160px; background: #fff; padding: 6px; border-radius: 6px; }
+.code-text { font-family: ui-monospace, Menlo, monospace; margin-top: 4px; word-break: break-all; }
+.spend-form { margin-top: 8px; }
+.spend-form label { margin-top: 0; }
+.spend-form input { flex: 1; min-width: 90px; }
+.item-status { margin-top: 8px; padding: 6px 8px; font-size: 12px; }
+.popup-footer { padding: 6px 12px 10px; border-top: 1px solid var(--border); }
+.icon-btn { background: transparent; color: var(--primary); border: 1px solid var(--border); padding: 0 7px; font-size: 15px; line-height: 22px; }
