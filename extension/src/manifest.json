@@ -28,7 +28,8 @@
   "permissions": [
     "storage",
     "tabs",
-    "alarms"
+    "alarms",
+    "scripting"
   ],
   "optional_host_permissions": [
     "http://*/*",

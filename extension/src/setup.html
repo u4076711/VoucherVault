@@ -29,8 +29,20 @@
     </div>
   </section>
 
+  <section class="card" id="oneclick-card">
+    <h2>Connect with one click</h2>
+    <p class="muted">Enter your VoucherVault address. A new tab opens where you press <em>Connect</em>; no copying needed.</p>
+    <form id="oneclick-form" novalidate>
+      <label for="oneclick-url">VoucherVault address</label>
+      <div class="row">
+        <input type="url" id="oneclick-url" placeholder="https://vault.example.com" autocomplete="url" style="flex:1">
+        <button type="submit" id="oneclick-btn">Connect with one click</button>
+      </div>
+    </form>
+  </section>
+
   <section class="card" id="setup-card">
-    <h2>Connect to your vault</h2>
+    <h2>Or paste a token</h2>
     <p class="muted">Create a personal token in VoucherVault under <em>Account → API Tokens</em>, then paste it here.
       The extension only asks for permission to reach your vault's address.</p>
     <form id="setup-form" novalidate>
