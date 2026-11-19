@@ -6,13 +6,16 @@
   "license": "GPL-3.0",
   "scripts": {
     "test": "jest",
-    "evaluate": "node scripts/evaluate.js"
+    "evaluate": "node scripts/evaluate.js",
+    "build": "node scripts/build.js"
   },
   "devDependencies": {
     "jest": "^29.7.0"
   },
   "jest": {
     "testEnvironment": "node",
-    "roots": ["<rootDir>/test"]
+    "roots": [
+      "<rootDir>/test"
+    ]
   }
 }
