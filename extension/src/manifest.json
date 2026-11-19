@@ -15,7 +15,8 @@
     "default_icon": {
       "16": "icons/icon-16.png",
       "32": "icons/icon-32.png"
-    }
+    },
+    "default_popup": "popup.html"
   },
   "background": {
     "service_worker": "background.js"
@@ -24,6 +25,13 @@
     "page": "setup.html",
     "open_in_tab": true
   },
-  "permissions": ["storage", "tabs", "alarms"],
-  "optional_host_permissions": ["http://*/*", "https://*/*"]
+  "permissions": [
+    "storage",
+    "tabs",
+    "alarms"
+  ],
+  "optional_host_permissions": [
+    "http://*/*",
+    "https://*/*"
+  ]
 }
