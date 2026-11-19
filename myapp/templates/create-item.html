@@ -723,6 +723,17 @@ body.dark-mode .error-alert {
             </div>
             
             <div class="form-group">
+              <label class="form-label" for="website">
+                {% trans "Shop Website" %}
+                <i class="bi bi-info-circle" title="{% trans 'Used by the browser extension to recognise the shop. Filled from the logo slug if left empty.' %}"></i>
+              </label>
+              <input type="text" class="modern-input" id="website" name="website"
+                     placeholder="amazon.co.uk" maxlength="253"
+                     value="{{ form.website.value|default_if_none:'' }}">
+              {% for error in form.website.errors %}<div class="text-danger small mt-1">{{ error }}</div>{% endfor %}
+            </div>
+            
+            <div class="form-group">
               <label class="form-label" for="file">{% trans "Upload File" %}</label>
               <input type="file" id="file" name="file" class="modern-input">
             </div>

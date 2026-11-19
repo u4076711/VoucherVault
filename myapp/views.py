@@ -473,6 +473,7 @@ def duplicate_item(request, item_uuid):
         'expiry_date': original_item.expiry_date,
         'description': original_item.description,
         'logo_slug': original_item.logo_slug,
+        'website': original_item.website,
         'type': original_item.type,
         'value': original_item.value,
         'value_type': original_item.value_type,
