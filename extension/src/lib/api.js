@@ -69,9 +69,9 @@
         body = {};
       }
       if (!response.ok) {
-        const message = response.status === 401
-          ? 'Your token is invalid, expired or revoked.'
-          : (body.error || 'VoucherVault returned an error (' + response.status + ').');
+        let message = body.error || 'VoucherVault returned an error (' + response.status + ').';
+        if (response.status === 401) message = 'Your token is invalid, expired or revoked.';
+        if (response.status === 429) message = 'Too many requests. Please wait a minute and try again.';
         throw new ApiError(message, response.status, body);
       }
       return body;
