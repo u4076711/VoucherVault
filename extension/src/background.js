@@ -10,6 +10,7 @@ importScripts('lib/shopMatch.js', 'lib/api.js', 'lib/storage.js');
 const REFRESH_ALARM = 'refresh-shops';
 const REFRESH_MINUTES = 180;
 const BADGE_COLOUR = '#4154f1';
+const BRIDGE_SCRIPT_ID = 'vv-connect-bridge';
 
 async function getClient() {
   const s = await VVStorage.get();
@@ -75,6 +76,52 @@ async function clearAllBadges() {
   await Promise.all(tabs.map((t) => chrome.action.setBadgeText({ tabId: t.id, text: '' }).catch(() => {})));
 }
 
+/*
+ * One-click connect: register the bridge content script for the vault the
+ * user approved, then open the vault's "Connect browser extension" page.
+ */
+async function prepareConnect(vaultUrl) {
+  const origin = VaultApi.normaliseVaultUrl(vaultUrl);
+  const pattern = VaultApi.originPattern(origin);
+  const allowed = await chrome.permissions.contains({ origins: [pattern] });
+  if (!allowed) return { ok: false, reason: 'Permission for ' + origin + ' was not granted.' };
+
+  try {
+    await chrome.scripting.unregisterContentScripts({ ids: [BRIDGE_SCRIPT_ID] });
+  } catch (e) { /* not registered yet */ }
+  await chrome.scripting.registerContentScripts([{
+    id: BRIDGE_SCRIPT_ID,
+    matches: [origin + '/*/user/connect-extension*', origin + '/user/connect-extension*'],
+    js: ['connect-bridge.js'],
+    runAt: 'document_start',
+    persistAcrossSessions: false,
+  }]);
+  await chrome.storage.session.set({ pendingVaultUrl: origin });
+  await chrome.tabs.create({ url: origin + '/user/connect-extension' });
+  return { ok: true };
+}
+
+async function bridgeConnect(token, sender) {
+  const { pendingVaultUrl } = await chrome.storage.session.get('pendingVaultUrl');
+  const senderOrigin = sender.origin || (sender.url ? new URL(sender.url).origin : null);
+  // Only accept tokens from the exact vault the user chose on the setup page.
+  if (!pendingVaultUrl || senderOrigin !== pendingVaultUrl) {
+    return { ok: false, reason: 'This page is not the vault you chose in the extension.' };
+  }
+  try {
+    const me = await new VaultApi.Client(pendingVaultUrl, token).me();
+    await VVStorage.set({ vaultUrl: pendingVaultUrl, token: token, username: me.username, shops: [], shopsUpdatedAt: null });
+    await chrome.storage.session.remove('pendingVaultUrl');
+    try {
+      await chrome.scripting.unregisterContentScripts({ ids: [BRIDGE_SCRIPT_ID] });
+    } catch (e) { /* already gone */ }
+    await refreshShops();
+    return { ok: true, username: me.username };
+  } catch (e) {
+    return { ok: false, reason: e.message };
+  }
+}
+
 chrome.runtime.onInstalled.addListener(async (details) => {
   chrome.alarms.create(REFRESH_ALARM, { periodInMinutes: REFRESH_MINUTES });
   if (details.reason === 'install' && !(await VVStorage.isConnected())) {
@@ -112,6 +159,8 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     refresh: () => refreshShops(),
     disconnect: () => disconnect().then(() => ({ ok: true })),
     matchUrl: () => matchForUrl(message.url),
+    prepareConnect: () => prepareConnect(message.vaultUrl),
+    bridgeConnect: () => bridgeConnect(message.token, sender),
   };
   const handler = handlers[message && message.type];
   if (!handler) return false;

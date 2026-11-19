@@ -240,6 +240,12 @@
               <span>{% trans "API Tokens" %}</span>
             </a>
           </li>
+          <li>
+            <a class="dropdown-item d-flex align-items-center" href="{% url 'connect_extension' %}">
+              <i class="bi bi-puzzle"></i>
+              <span>{% trans "Connect Browser Extension" %}</span>
+            </a>
+          </li>
             {% if not "OIDC_ENABLED"|env %}
             <li>
               <a class="dropdown-item d-flex align-items-center" href="{% url 'password_change' %}">
