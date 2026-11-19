@@ -1,0 +1,17 @@
+[
+  { "issuer": "Amazon", "website": "amazon.co.uk", "logo_slug": "amazon.com", "count": 2 },
+  { "issuer": "Tesco", "website": null, "logo_slug": "tesco.com", "count": 1 },
+  { "issuer": "John Lewis & Partners", "website": null, "logo_slug": null, "count": 1 },
+  { "issuer": "Marks and Spencer", "website": "marksandspencer.com", "logo_slug": null, "count": 1 },
+  { "issuer": "Argos", "website": "argos.co.uk", "logo_slug": null, "count": 3 },
+  { "issuer": "IKEA", "website": null, "logo_slug": "ikea.com", "count": 1 },
+  { "issuer": "Zalando", "website": "zalando.de", "logo_slug": null, "count": 1 },
+  { "issuer": "Steam", "website": "store.steampowered.com", "logo_slug": null, "count": 1 },
+  { "issuer": "Currys", "website": null, "logo_slug": null, "count": 1 },
+  { "issuer": "Boots UK Ltd", "website": null, "logo_slug": null, "count": 2 },
+  { "issuer": "Daraz", "website": "daraz.com.np", "logo_slug": null, "count": 1 },
+  { "issuer": "H&M", "website": "hm.com", "logo_slug": null, "count": 1 },
+  { "issuer": "Sainsbury's", "website": null, "logo_slug": null, "count": 1 },
+  { "issuer": "Nike", "website": null, "logo_slug": "nike.com", "count": 1 },
+  { "issuer": "Apple", "website": "apple.com", "logo_slug": null, "count": 1 }
+]
