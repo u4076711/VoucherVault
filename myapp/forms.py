@@ -153,3 +153,28 @@ class UserPreferenceForm(forms.ModelForm):
             'fixer_api_key': forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('Enter your Fixer.io API key')}),
             'default_currency': forms.Select(attrs={'class': 'form-select'}),
         }
+
+class ApiTokenForm(forms.Form):
+    EXPIRY_CHOICES = [
+        ('30', _('30 days')),
+        ('90', _('90 days')),
+        ('', _('Never')),
+    ]
+    name = forms.CharField(
+        max_length=100,
+        label=_('Token name'),
+        widget=forms.TextInput(attrs={'class': 'form-control', 'placeholder': _('e.g. Chrome on laptop')}),
+    )
+    expires_in_days = forms.ChoiceField(
+        choices=EXPIRY_CHOICES,
+        required=False,
+        initial='90',
+        label=_('Expires'),
+        widget=forms.Select(attrs={'class': 'form-select'}),
+    )
+
+    def clean_name(self):
+        name = self.cleaned_data['name'].strip()
+        if not name:
+            raise forms.ValidationError(_('Please enter a name.'))
+        return name
