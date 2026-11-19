@@ -73,10 +73,10 @@ admin.site.register(UserPreference, UserPreferenceAdmin)
 
 
 class ApiTokenAdmin(admin.ModelAdmin):
-    list_display = ('name', 'user', 'prefix', 'created_at', 'last_used_at', 'expires_at', 'revoked_at')
+    list_display = ('name', 'user', 'prefix', 'created_at', 'last_used_at', 'last_used_ip', 'expires_at', 'revoked_at')
     list_filter = ('user',)
     search_fields = ('name', 'user__username')
-    readonly_fields = ('token_hash', 'prefix', 'created_at', 'last_used_at')
+    readonly_fields = ('token_hash', 'prefix', 'created_at', 'last_used_at', 'last_used_ip')
 
 
 admin.site.register(ApiToken, ApiTokenAdmin)
