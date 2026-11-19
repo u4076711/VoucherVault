@@ -5,7 +5,11 @@
  * - On every tab change, matches the tab's site locally and shows a badge
  *   with the number of vouchers. The tab URL never leaves the browser.
  */
-importScripts('lib/shopMatch.js', 'lib/api.js', 'lib/storage.js');
+// Chrome runs this as a service worker and loads the libraries here. Firefox
+// runs it as an event page and loads them from the manifest's background.scripts.
+if (typeof importScripts === 'function' && typeof ShopMatch === 'undefined') {
+  importScripts('lib/browser-shim.js', 'lib/shopMatch.js', 'lib/api.js', 'lib/storage.js');
+}
 
 const REFRESH_ALARM = 'refresh-shops';
 const REFRESH_MINUTES = 180;
