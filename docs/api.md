@@ -19,6 +19,10 @@ Authorization: Bearer vv_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
 * A token can only see the owner's items and items shared with the owner.
   Any other item returns `404`.
 * Logging in to the website does **not** authenticate API calls.
+* Each token may make `API_RATE_LIMIT_PER_MINUTE` requests per minute
+  (environment variable, default `60`, `0` disables it). Further requests
+  return `429` with a `Retry-After` header.
+* The time and IP address of the last request are shown on the API Tokens page.
 
 ## CORS
 
