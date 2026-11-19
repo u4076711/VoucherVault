@@ -86,9 +86,34 @@
         ? n + ' shop(s) with vouchers · updated ' + new Date(s.shopsUpdatedAt).toLocaleString()
         : 'Shop list not downloaded yet.';
       urlInput.value = s.vaultUrl;
+      $('oneclick-url').value = s.vaultUrl;
       updateTokenLink();
     }
   }
+
+  $('oneclick-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
+    let vaultUrl;
+    try {
+      vaultUrl = VaultApi.normaliseVaultUrl($('oneclick-url').value);
+    } catch (err) {
+      showStatus('error', err.message);
+      return;
+    }
+    // Ask first, directly inside the click, so the browser shows the prompt.
+    const granted = await requestVaultPermission(vaultUrl);
+    if (!granted) {
+      showStatus('error', 'Permission was not granted, so the extension cannot reach your vault.');
+      return;
+    }
+    const result = await chrome.runtime.sendMessage({ type: 'prepareConnect', vaultUrl: vaultUrl });
+    if (result && result.ok) showStatus('info', 'Press "Connect" on the VoucherVault tab that just opened.');
+    else showStatus('error', (result && result.reason) || 'Could not start one-click connect.');
+  });
+
+  chrome.storage.onChanged.addListener((changes, area) => {
+    if (area === 'local' && changes.token) render();
+  });
 
   $('test-btn').addEventListener('click', () => testConnection(false));
   form.addEventListener('submit', (e) => {
