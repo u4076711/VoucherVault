@@ -990,3 +990,28 @@ def revoke_api_token(request, token_id):
     token.revoke()
     messages.success(request, _('API token "%(name)s" revoked.') % {'name': token.name})
     return redirect('api_tokens')
+
+
+@login_required
+def connect_extension(request):
+    """Page with a one-click "Connect" button for the browser extension."""
+    return render(request, 'connect_extension.html')
+
+
+@login_required
+@require_POST
+def connect_extension_token(request):
+    """Create a token for the extension and return it in the JSON body.
+
+    The token is only ever sent in the response body (never in a URL), so it
+    does not end up in browser history or server access logs.
+    """
+    name = 'Browser extension (%s)' % timezone.localdate().isoformat()
+    _instance, raw_token = ApiToken.create_token(user=request.user, name=name, expires_in_days=90)
+    response = JsonResponse({
+        'token': raw_token,
+        'vault_url': request.build_absolute_uri('/').rstrip('/'),
+        'username': request.user.username,
+    })
+    response['Cache-Control'] = 'no-store'
+    return response

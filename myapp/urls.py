@@ -34,6 +34,8 @@ urlpatterns = (
     path('user/edit/preferences', views.update_user_preferences, name='update_user_preferences'),
     path('user/api-tokens', views.api_tokens, name='api_tokens'),
     path('user/api-tokens/revoke/<uuid:token_id>', views.revoke_api_token, name='revoke_api_token'),
+    path('user/connect-extension', views.connect_extension, name='connect_extension'),
+    path('user/connect-extension/token', views.connect_extension_token, name='connect_extension_token'),
 )
 
 admin.site.site_header = "VoucherVault"
