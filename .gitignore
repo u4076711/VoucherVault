@@ -43,3 +43,6 @@ acme.json
 
 # ignore file uploads
 **/uploads/**
+
+# local docker dev data
+/docker/volume-data-dev/

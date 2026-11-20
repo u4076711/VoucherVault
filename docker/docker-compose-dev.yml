@@ -1,0 +1,33 @@
+# Local development: builds VoucherVault from this repository (including the
+# browser extension API) instead of pulling the published image.
+#
+#   docker compose -f docker/docker-compose-dev.yml up --build
+#
+services:
+
+  app:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: vouchervault:dev
+    container_name: vouchervault-dev
+    restart: unless-stopped
+    environment:
+      - DOMAIN=localhost,127.0.0.1
+      - SECURE_COOKIES=False
+      - EXPIRY_THRESHOLD_DAYS=90
+      - TZ=Europe/London
+      - REDIS_URL=redis://redis:6379/0
+    ports:
+      - 8000:8000
+    volumes:
+      - ./volume-data-dev/database:/opt/app/database
+    depends_on:
+      - redis
+
+  redis:
+    image: redis:7-alpine
+    container_name: vouchervault-dev-redis
+    restart: unless-stopped
+    expose:
+      - 6379
