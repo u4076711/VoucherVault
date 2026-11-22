@@ -193,10 +193,12 @@
   $('setup-btn').addEventListener('click', openSetup);
   $('reconnect-btn').addEventListener('click', openSetup);
   $('retry-btn').addEventListener('click', load);
-  $('refresh-btn').addEventListener('click', async () => {
+  const forceRefresh = async () => {
     await VVStorage.set({ shopsUpdatedAt: null });
     load();
-  });
+  };
+  $('refresh-btn').addEventListener('click', forceRefresh);
+  $('header-refresh').addEventListener('click', forceRefresh);
   $('open-vault').addEventListener('click', async (e) => {
     e.preventDefault();
     const s = await VVStorage.get();
