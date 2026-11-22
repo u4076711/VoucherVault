@@ -17,9 +17,18 @@
     window.close();
   }
 
+  function setAccountLine(text) {
+    $('account').textContent = text || '';
+    $('account').classList.toggle('hidden', !text);
+    $('header-refresh').classList.toggle('hidden', !text);
+  }
+
   async function handleUnauthorised() {
     await chrome.runtime.sendMessage({ type: 'disconnect' });
     client = null;
+    settings = {};
+    setAccountLine('');
+    $('shop-name').textContent = '';
     show('state-disconnected');
   }
 
@@ -146,6 +155,7 @@
     show('state-loading');
     settings = await VVStorage.get();
     if (!settings.vaultUrl || !settings.token) {
+      setAccountLine('');
       show('state-setup');
       return;
     }
@@ -158,8 +168,8 @@
       if (refreshed && refreshed.reason === 'unauthorised') return handleUnauthorised();
       settings = await VVStorage.get();
     }
-    $('account').textContent = 'Signed in as ' + (settings.username || '?') + ' · ' +
-      (settings.shops || []).length + ' shop(s) with vouchers';
+    setAccountLine('Signed in as ' + (settings.username || '?') + ' · ' +
+      (settings.shops || []).length + ' shop(s) with vouchers');
 
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     const match = await chrome.runtime.sendMessage({ type: 'matchUrl', url: tab && tab.url });
