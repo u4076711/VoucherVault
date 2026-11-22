@@ -35,6 +35,7 @@
     <div class="state hidden" id="state-empty">
       <p><strong>No vouchers for this site</strong></p>
       <p class="muted small" id="empty-detail">You have no active vouchers that match this shop.</p>
+      <button type="button" class="secondary" id="refresh-btn">Refresh from vault</button>
     </div>
 
     <div class="state hidden" id="state-error">
@@ -45,6 +46,7 @@
 
     <ul class="items hidden" id="items" aria-label="Matching vouchers"></ul>
   </main>
+  <footer class="popup-footer small muted" id="account"></footer>
 
   <template id="item-template">
     <li class="item">

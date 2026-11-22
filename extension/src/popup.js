@@ -151,6 +151,16 @@
     }
     client = new VaultApi.Client(settings.vaultUrl, settings.token);
 
+    // Refresh the shop list if it is older than a minute, so vouchers added in
+    // the web app since the last sync show up straight away.
+    if (!settings.shopsUpdatedAt || Date.now() - settings.shopsUpdatedAt > 60 * 1000) {
+      const refreshed = await chrome.runtime.sendMessage({ type: 'refresh' });
+      if (refreshed && refreshed.reason === 'unauthorised') return handleUnauthorised();
+      settings = await VVStorage.get();
+    }
+    $('account').textContent = 'Signed in as ' + (settings.username || '?') + ' · ' +
+      (settings.shops || []).length + ' shop(s) with vouchers';
+
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
     const match = await chrome.runtime.sendMessage({ type: 'matchUrl', url: tab && tab.url });
     $('shop-name').textContent = match && match.shopKey ? '· ' + match.shopKey : '';
@@ -183,6 +193,10 @@
   $('setup-btn').addEventListener('click', openSetup);
   $('reconnect-btn').addEventListener('click', openSetup);
   $('retry-btn').addEventListener('click', load);
+  $('refresh-btn').addEventListener('click', async () => {
+    await VVStorage.set({ shopsUpdatedAt: null });
+    load();
+  });
   $('open-vault').addEventListener('click', async (e) => {
     e.preventDefault();
     const s = await VVStorage.get();
