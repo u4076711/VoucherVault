@@ -7,9 +7,12 @@ All endpoints live under /api/v1/ and authenticate with a personal API token:
 Endpoints only ever return the token owner's items and items shared with them.
 """
 import json
+import time
 from decimal import Decimal, InvalidOperation
 from functools import wraps
 
+from django.conf import settings
+from django.core.cache import cache
 from django.db import transaction as db_transaction
 from django.db.models import Count, DecimalField, Q, Sum, Value
 from django.db.models.functions import Coalesce
@@ -38,15 +41,51 @@ def get_bearer_token(request):
     return value.strip()
 
 
+def rate_limit_per_minute():
+    return int(getattr(settings, 'API_RATE_LIMIT_PER_MINUTE', 60))
+
+
+def check_rate_limit(token):
+    """Fixed one-minute window per token. Returns seconds to wait, or 0 if allowed.
+
+    Uses Django's default cache. With several server processes, configure a
+    shared cache (e.g. Redis) so the limit is counted across all of them.
+    """
+    limit = rate_limit_per_minute()
+    if limit <= 0:
+        return 0
+    now = time.time()
+    window = int(now // 60)
+    key = f'vv-api-rate:{token.id}:{window}'
+    cache.add(key, 0, timeout=70)
+    try:
+        count = cache.incr(key)
+    except ValueError:
+        cache.set(key, 1, timeout=70)
+        count = 1
+    if count > limit:
+        return max(1, int(60 - (now % 60)))
+    return 0
+
+
+def client_ip(request):
+    return request.META.get('REMOTE_ADDR') or None
+
+
 def api_token_required(view_func):
-    """Authenticate the request with a personal API token or return 401."""
+    """Authenticate the request with a personal API token or return 401/429."""
     @csrf_exempt
     @wraps(view_func)
     def _wrapped(request, *args, **kwargs):
         token = ApiToken.authenticate(get_bearer_token(request))
         if token is None:
             return api_error('Invalid, expired or missing API token.', 401)
-        token.mark_used()
+        retry_after = check_rate_limit(token)
+        if retry_after:
+            response = api_error('Too many requests. Try again in a minute.', 429)
+            response['Retry-After'] = str(retry_after)
+            return response
+        token.mark_used(client_ip(request))
         request.api_token = token
         request.api_user = token.user
         return view_func(request, *args, **kwargs)
