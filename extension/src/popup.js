@@ -6,6 +6,14 @@
   const STATES = ['state-loading', 'state-setup', 'state-disconnected', 'state-empty', 'state-error'];
   let client = null;
   let settings = {};
+  let forceNextRefresh = false;
+
+  // Messaging a Manifest V3 service worker can reject while it is asleep;
+  // the popup must not depend on it, so every send is best-effort.
+  async function safeSend(message) {
+    try { return await chrome.runtime.sendMessage(message); }
+    catch (e) { return null; }
+  }
 
   function show(stateId) {
     STATES.forEach((id) => $(id).classList.toggle('hidden', id !== stateId));
@@ -24,7 +32,7 @@
   }
 
   async function handleUnauthorised() {
-    await chrome.runtime.sendMessage({ type: 'disconnect' });
+    await safeSend({ type: 'disconnect' });
     client = null;
     settings = {};
     setAccountLine('');
@@ -161,18 +169,29 @@
     }
     client = new VaultApi.Client(settings.vaultUrl, settings.token);
 
-    // Refresh the shop list if it is older than a minute, so vouchers added in
-    // the web app since the last sync show up straight away.
-    if (!settings.shopsUpdatedAt || Date.now() - settings.shopsUpdatedAt > 60 * 1000) {
-      const refreshed = await chrome.runtime.sendMessage({ type: 'refresh' });
-      if (refreshed && refreshed.reason === 'unauthorised') return handleUnauthorised();
-      settings = await VVStorage.get();
+    // Refresh the shop list straight from the vault so newly added vouchers appear.
+    // Done in the popup itself (not via the background worker) so it still works
+    // when the Manifest V3 service worker is asleep. Forced on manual refresh;
+    // otherwise only when the cached list is stale.
+    const stale = !settings.shopsUpdatedAt || Date.now() - settings.shopsUpdatedAt > 60 * 1000;
+    if (forceNextRefresh || stale) {
+      forceNextRefresh = false;
+      try {
+        const shops = await client.shops();
+        settings.shops = shops;
+        settings.shopsUpdatedAt = Date.now();
+        await VVStorage.set({ shops: shops, shopsUpdatedAt: settings.shopsUpdatedAt });
+        safeSend({ type: 'syncBadge' }); // best-effort: let the worker repaint the badge
+      } catch (e) {
+        if (e.status === 401) return handleUnauthorised();
+        // Network error or rate limit: carry on with the cached shop list.
+      }
     }
     setAccountLine('Signed in as ' + (settings.username || '?') + ' · ' +
       (settings.shops || []).length + ' shop(s) with vouchers');
 
     const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-    const match = await chrome.runtime.sendMessage({ type: 'matchUrl', url: tab && tab.url });
+    const match = ShopMatch.matchUrl((tab && tab.url) || '', settings.shops || []);
     $('shop-name').textContent = match && match.shopKey ? '· ' + match.shopKey : '';
 
     if (!match || !match.matches || !match.matches.length) {
@@ -203,8 +222,8 @@
   $('setup-btn').addEventListener('click', openSetup);
   $('reconnect-btn').addEventListener('click', openSetup);
   $('retry-btn').addEventListener('click', load);
-  const forceRefresh = async () => {
-    await VVStorage.set({ shopsUpdatedAt: null });
+  const forceRefresh = () => {
+    forceNextRefresh = true;
     load();
   };
   $('refresh-btn').addEventListener('click', forceRefresh);

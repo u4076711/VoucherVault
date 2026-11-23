@@ -171,6 +171,7 @@ chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
     refresh: () => refreshShops(),
     disconnect: () => disconnect().then(() => ({ ok: true })),
     matchUrl: () => matchForUrl(message.url),
+    syncBadge: () => updateActiveTabBadge().then(() => ({ ok: true })),
     prepareConnect: () => prepareConnect(message.vaultUrl),
     bridgeConnect: () => bridgeConnect(message.token, sender),
   };
