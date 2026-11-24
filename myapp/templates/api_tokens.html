@@ -76,7 +76,11 @@
                   <td>{{ token.name }}</td>
                   <td><code>{{ token.prefix }}…</code></td>
                   <td>{{ token.created_at|date:"d M Y" }}</td>
-                  <td>{% if token.last_used_at %}{{ token.last_used_at|timesince }} {% trans "ago" %}{% else %}{% trans "Never" %}{% endif %}</td>
+                  <td>
+                    {% if token.last_used_at %}{{ token.last_used_at|timesince }} {% trans "ago" %}
+                      {% if token.last_used_ip %}<div class="small text-muted">{% trans "from" %} {{ token.last_used_ip }}</div>{% endif %}
+                    {% else %}{% trans "Never" %}{% endif %}
+                  </td>
                   <td>{% if token.expires_at %}{{ token.expires_at|date:"d M Y" }}{% else %}{% trans "Never" %}{% endif %}</td>
                   <td>
                     {% if token.is_revoked %}<span class="badge bg-secondary">{% trans "Revoked" %}</span>

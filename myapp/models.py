@@ -229,6 +229,7 @@ class ApiToken(models.Model):
     prefix = models.CharField(max_length=12, editable=False)
     created_at = models.DateTimeField(auto_now_add=True)
     last_used_at = models.DateTimeField(null=True, blank=True)
+    last_used_ip = models.GenericIPAddressField(null=True, blank=True)
     expires_at = models.DateTimeField(null=True, blank=True)
     revoked_at = models.DateTimeField(null=True, blank=True)
 
@@ -290,6 +291,7 @@ class ApiToken(models.Model):
             self.revoked_at = timezone.now()
             self.save(update_fields=['revoked_at'])
 
-    def mark_used(self):
+    def mark_used(self, ip=None):
         self.last_used_at = timezone.now()
-        self.save(update_fields=['last_used_at'])
+        self.last_used_ip = ip or None
+        self.save(update_fields=['last_used_at', 'last_used_ip'])
