@@ -67,3 +67,10 @@ describe('Client', () => {
 
   test('ApiError is an Error', () => expect(new ApiError('x', 500)).toBeInstanceOf(Error));
 });
+
+describe('rate limiting', () => {
+  test('429 gets a friendly message', async () => {
+    const client = new Client('https://vault.example.com', 't', fakeFetch(429, { error: 'Too many requests.' }));
+    await expect(client.me()).rejects.toMatchObject({ status: 429, message: 'Too many requests. Please wait a minute and try again.' });
+  });
+});

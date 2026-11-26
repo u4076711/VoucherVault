@@ -19,7 +19,12 @@ async function getClient() {
 }
 
 async function disconnect() {
+  // Remove the token and every cached shop name from this browser.
   await VVStorage.clear();
+  await chrome.storage.session.clear();
+  try {
+    await chrome.scripting.unregisterContentScripts({ ids: [BRIDGE_SCRIPT_ID] });
+  } catch (e) { /* not registered */ }
   await clearAllBadges();
 }
 
@@ -35,6 +40,9 @@ async function refreshShops() {
     if (e.status === 401) {
       await disconnect();
       return { ok: false, reason: 'unauthorised' };
+    }
+    if (e.status === 429) {
+      return { ok: false, reason: 'rate-limited' };
     }
     return { ok: false, reason: e.message };
   }
