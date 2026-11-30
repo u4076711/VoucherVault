@@ -2,6 +2,38 @@
 
 Shows your VoucherVault vouchers on the shop website you are visiting.
 
+## Install (unpacked)
+
+Build the browser packages first:
+
+```bash
+cd extension
+npm run build        # creates dist/chrome and dist/firefox
+```
+
+**Chrome / Edge / Brave**
+1. Open `chrome://extensions` (or `edge://extensions`).
+2. Turn on **Developer mode**.
+3. Click **Load unpacked** and choose `extension/dist/chrome`.
+   During development you can also load `extension/src` directly.
+
+**Firefox (128 or newer)**
+1. Open `about:debugging#/runtime/this-firefox`.
+2. Click **Load Temporary Add-on…** and choose `extension/dist/firefox/manifest.json`.
+3. Temporary add-ons are removed when Firefox restarts.
+
+After installing, the setup page opens. Use **Connect with one click** or paste
+a token from **Account → API Tokens** in VoucherVault.
+
+### Chrome vs Firefox differences handled by the build
+
+| | Chrome | Firefox |
+|-|--------|---------|
+| Background | `service_worker` that calls `importScripts` | `background.scripts` list (event page) |
+| Add-on id | not needed | `browser_specific_settings.gecko.id` |
+| API namespace | `chrome.*` | `browser.*`; `lib/browser-shim.js` maps it to `chrome` |
+| Sender origin in messages | `sender.origin` | `sender.url` (used as a fallback) |
+
 ## Development
 
 ```bash
@@ -9,6 +41,7 @@ cd extension
 npm install
 npm test           # Jest unit tests
 npm run evaluate   # precision and recall of shop matching on the labelled URL set
+npm run build      # Chrome and Firefox packages in dist/
 ```
 
 ## Shop matching (`src/lib/shopMatch.js`)
