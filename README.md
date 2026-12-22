@@ -33,6 +33,67 @@
 - Database compatibility with SQLite3 and PostgreSQL
 - REST API endpoint with stats for Home Assisstant (HA) and other dashboards
 - Multi-currency support via free fixer.io API
+- Personal, revocable REST API tokens (per-user, SHA-256 hashed, rate-limited) — *enhancement*
+- Browser extension (Chrome, Edge, Brave, Firefox) that shows your matching vouchers on the shop you are visiting, with privacy-preserving local matching — *enhancement*
+
+## 🧩 Browser Extension & Personal API
+
+> Added as a CN7021 Advanced Software Engineering group enhancement (Group 9F).
+
+This build adds a **browser extension** that shows your matching vouchers on the shop website you are visiting, backed by **personal API tokens** and a **token-authenticated REST API**. Shop matching runs **locally in the browser** — the address you visit is never sent to the server.
+
+### What's new
+
+- **Personal API tokens** — create named, revocable tokens under **Account → API Tokens**. Each token is shown once, stored as a SHA-256 hash, and records its last-used time and IP. Requests are rate-limited to 60/min (`429` with `Retry-After`).
+- **REST API** at `/api/v1/` — `me`, `shops`, `items`, `items/{id}`, `items/{id}/spend`. Bearer-token auth; list endpoints never return voucher codes; spends are atomic (`409` on overspend).
+- **Voucher website field** — an optional per-voucher domain for reliable shop recognition, back-filled from the issuer logo.
+- **Browser extension (Manifest V3)** — Chrome, Edge, Brave and Firefox 128+ from one codebase, with local matching (domain → logo slug → fuzzy issuer name).
+- **One-click connect** — links the extension to your account without copying a token by hand.
+
+### Build the extension
+
+```bash
+cd extension
+npm install
+npm run build        # creates dist/chrome and dist/firefox
+```
+
+### Load it into your browser
+
+**Chrome / Edge / Brave**
+1. Open `chrome://extensions` (or `edge://extensions`).
+2. Turn on **Developer mode** (top-right).
+3. Click **Load unpacked** and select `extension/dist/chrome`.
+
+**Firefox (128 or newer)**
+1. Open `about:debugging#/runtime/this-firefox`.
+2. Click **Load Temporary Add-on…** and select `extension/dist/firefox/manifest.json`.
+   Temporary add-ons are removed when Firefox restarts.
+
+### Connect the extension
+
+After loading, the setup page opens. Either:
+- click **Connect with one click** on your VoucherVault **Account → Connect browser extension** page, or
+- paste a token from **Account → API Tokens** into the extension's setup page.
+
+The extension downloads your shop list and shows a badge with the number of matching vouchers whenever you visit a recognised shop.
+
+### Run the tests
+
+```bash
+# Browser extension (JavaScript)
+cd extension
+npm test                 # 135 Jest unit tests
+npm run evaluate         # precision/recall of shop matching
+
+# Server (Python / Django), from the repo root
+python -m venv venv && source venv/bin/activate
+pip install -r requirements.txt coverage
+coverage run --source=myapp manage.py test myapp   # 73 tests
+coverage report
+```
+
+See [`extension/README.md`](extension/README.md) for the matching algorithm, the Chrome/Firefox build differences, and the full permission and security model.
 
 ## 📷 Screenshots
 
